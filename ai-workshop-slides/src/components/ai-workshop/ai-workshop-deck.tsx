@@ -136,15 +136,17 @@ const workshopDeck = workshopDeckData as WorkshopDeck
 
 const PROFILE_MEDIA: Record<
   PersonId,
-  { avatarSrc: string; activitySrc: string; activityAlt: string }
+  { avatarSrc: string; avatarAlt: string; activitySrc: string; activityAlt: string }
 > = {
   aleksandar: {
-    avatarSrc: 'https://github.com/alpe88.png?size=240',
+    avatarSrc: '/alek.jpeg',
+    avatarAlt: 'Profile photo of Aleksandar Petrovic',
     activitySrc: apCursorActivity,
     activityAlt: 'Cursor activity for Aleksandar Petrovic',
   },
   daniel: {
-    avatarSrc: 'https://github.com/ds-brandao.png?size=240',
+    avatarSrc: '/daniel.jpeg',
+    avatarAlt: 'Profile photo of Daniel Brandao',
     activitySrc: dbCursorActivity,
     activityAlt: 'Cursor activity for Daniel Brandao',
   },
@@ -767,83 +769,194 @@ function ProfilesVisual({
   const people = slide.people ?? []
 
   return (
-    <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      spacing={2}
-      sx={{ height: '100%', alignItems: 'stretch' }}
-    >
-      {people.map((person, index) => {
-        const media = PROFILE_MEDIA[person.id]
-        const cardAccent = index === 0 ? ACCENTS.violet : ACCENTS.emerald
-
-        return (
-          <Box
-            key={person.id}
+    <Stack spacing={2.5} sx={{ height: '100%' }}>
+      <Box sx={buildMotionStyle(isActive, 40)}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+        >
+          <Chip
+            label={slide.eyebrow}
             sx={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              borderRadius: 3,
-              border: `1px solid ${cardAccent.border}`,
-              bgcolor: 'rgba(4, 7, 14, 0.9)',
-              overflow: 'hidden',
-              ...buildMotionStyle(isActive, 100 + index * 80),
+              color: accent.solid,
+              bgcolor: accent.soft,
+              border: `1px solid ${accent.border}`,
+              fontFamily: MONO,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
             }}
-          >
-            <Stack spacing={1.5} sx={{ p: 2, flex: 1 }}>
-              <Typography
-                sx={{
-                  fontFamily: SERIF,
-                  fontStyle: 'italic',
-                  fontSize: { xs: '1.4rem', md: '1.6rem' },
-                  lineHeight: 1,
-                }}
-              >
-                {person.name}
-              </Typography>
+          />
+          <Typography sx={{ fontFamily: MONO, fontSize: '0.75rem', opacity: 0.5 }}>
+            {people.length} workshop hosts
+          </Typography>
+        </Stack>
+        <Typography
+          sx={{
+            mt: 1.5,
+            fontFamily: SERIF,
+            fontStyle: 'italic',
+            fontWeight: 400,
+            fontSize: { xs: '2.2rem', md: '3rem' },
+            lineHeight: 0.98,
+          }}
+        >
+          {slide.title}
+        </Typography>
+      </Box>
 
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Button
-                  component="a"
-                  href={person.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="glass"
-                  size="small"
-                  startIcon={<GitHubIcon />}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
+          gap: 2,
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        {people.map((person, index) => {
+          const media = PROFILE_MEDIA[person.id]
+          const cardAccent = index === 0 ? ACCENTS.violet : ACCENTS.emerald
+
+          return (
+            <Box
+              key={person.id}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                borderRadius: 3,
+                border: `1px solid ${cardAccent.border}`,
+                bgcolor: 'rgba(4, 7, 14, 0.9)',
+                overflow: 'hidden',
+                boxShadow: `0 24px 60px -36px ${cardAccent.glow}`,
+                ...buildMotionStyle(isActive, 120 + index * 80),
+              }}
+            >
+              <Stack spacing={2} sx={{ p: { xs: 2, md: 2.25 }, flex: 1 }}>
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={1.75}
+                  alignItems={{ xs: 'flex-start', sm: 'center' }}
                 >
-                  GitHub
-                </Button>
-                <Button
-                  component="a"
-                  href={person.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="glass"
-                  size="small"
-                  startIcon={<LinkedInIcon />}
+                  <Box
+                    component="img"
+                    src={media.avatarSrc}
+                    alt={media.avatarAlt}
+                    sx={{
+                      width: { xs: 92, md: 108 },
+                      height: { xs: 92, md: 108 },
+                      borderRadius: 3,
+                      objectFit: 'cover',
+                      flexShrink: 0,
+                      border: `1px solid ${cardAccent.border}`,
+                      boxShadow: `0 16px 36px -24px ${cardAccent.glow}`,
+                    }}
+                  />
+
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Chip
+                      size="small"
+                      label={`Host ${formatSlideNumber(index)}`}
+                      sx={{
+                        mb: 1,
+                        color: cardAccent.solid,
+                        bgcolor: cardAccent.soft,
+                        border: `1px solid ${cardAccent.border}`,
+                        fontFamily: MONO,
+                        letterSpacing: 1,
+                        textTransform: 'uppercase',
+                      }}
+                    />
+                    <Typography
+                      sx={{
+                        fontFamily: SERIF,
+                        fontStyle: 'italic',
+                        fontSize: { xs: '1.5rem', md: '1.75rem' },
+                        lineHeight: 1,
+                      }}
+                    >
+                      {person.name}
+                    </Typography>
+                    {person.title && (
+                      <Typography sx={{ mt: 0.5, opacity: 0.68 }}>
+                        {person.title}
+                      </Typography>
+                    )}
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      flexWrap="wrap"
+                      useFlexGap
+                      sx={{ mt: 1.5 }}
+                    >
+                      <Button
+                        component="a"
+                        href={person.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        variant="glass"
+                        size="small"
+                        startIcon={<GitHubIcon />}
+                      >
+                        GitHub
+                      </Button>
+                      <Button
+                        component="a"
+                        href={person.linkedinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        variant="glass"
+                        size="small"
+                        startIcon={<LinkedInIcon />}
+                      >
+                        LinkedIn
+                      </Button>
+                    </Stack>
+                  </Box>
+                </Stack>
+
+                <Box
+                  sx={{
+                    borderRadius: 2.5,
+                    border: `1px solid ${cardAccent.border}`,
+                    bgcolor: 'rgba(255,255,255,0.02)',
+                    p: 1.25,
+                    flex: 1,
+                    minHeight: 0,
+                  }}
                 >
-                  LinkedIn
-                </Button>
+                  <Typography
+                    sx={{
+                      mb: 1,
+                      fontFamily: MONO,
+                      fontSize: '0.72rem',
+                      letterSpacing: 1.5,
+                      textTransform: 'uppercase',
+                      opacity: 0.5,
+                    }}
+                  >
+                    Recent Cursor activity
+                  </Typography>
+                  <Box
+                    component="img"
+                    src={media.activitySrc}
+                    alt={media.activityAlt}
+                    sx={{
+                      display: 'block',
+                      width: '100%',
+                      height: { xs: 180, md: 210 },
+                      objectFit: 'contain',
+                      borderRadius: 2,
+                      bgcolor: 'rgba(4, 7, 14, 0.88)',
+                    }}
+                  />
+                </Box>
               </Stack>
-
-              <Box
-                component="img"
-                src={media.activitySrc}
-                alt={media.activityAlt}
-                sx={{
-                  display: 'block',
-                  width: '100%',
-                  height: 'auto',
-                  borderRadius: 1.5,
-                  border: `1px solid ${cardAccent.border}`,
-                  mt: 1,
-                }}
-              />
-            </Stack>
-          </Box>
-        )
-      })}
+            </Box>
+          )
+        })}
+      </Box>
     </Stack>
   )
 }
@@ -1271,6 +1384,7 @@ export function AiWorkshopDeck() {
                       </Stack>
                     </Box>
                   </Box>
+                  )}
 
                   <Box
                     sx={{
