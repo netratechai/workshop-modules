@@ -1,88 +1,240 @@
-# Claude Skills Overview
+# Security Workflow Methodology For Agents
 
-This folder currently contains three security-focused workflow skills. They are meant to be
-used in sequence: scan first, turn findings into a backlog second, and remediate third.
+This file tells the agent how to use the skills in this folder as a systematic methodology for
+security work on browser-accessible applications, especially Lovable + Supabase projects.
 
-## 1. `generic-app-vulnerability-scan`
+The default sequence is:
 
-Use this skill when you need to audit a browser-accessible application for potential
-security issues.
+1. discover and validate behavior
+2. convert findings into a remediation-ready backlog
+3. implement the smallest safe fixes
+4. verify the original proof path no longer works
 
-What it does:
+Do not jump straight to fixes unless the user has already provided a validated findings set.
 
-- runs a browser-first assessment instead of relying on a fixed vulnerability checklist
-- maps exposed surfaces, trust boundaries, and risky workflows
-- validates hypotheses carefully and documents findings with evidence
-- keeps a live HTML dashboard of findings, blocked paths, and next steps
+## Core Rules
 
-Best time to use it:
+- **Methodology first:** Start from observed behavior, trust boundaries, and evidence. Do not begin with a canned vulnerability checklist.
+- **Browser first:** For browser-accessible apps, use browser tooling as the primary interface for recon, navigation, screenshots, and user-visible state.
+- **Evidence before claims:** Do not report a finding unless you can back it with a reproducible path, screenshots, request/response evidence, or both.
+- **Safe by default:** Prefer passive or minimally invasive testing until scope and safety limits are clear.
+- **Root cause over symptom:** When moving into backlog or remediation, group findings by underlying control failure rather than treating every symptom as a separate fix.
+- **Fixes must be validated:** A remediation is not done until the original proof path is re-tested and adjacent regressions are checked.
 
-- at the start of a security review
-- when you want to explore a Lovable or Supabase app generically
-- when you need structured recon before proposing fixes
+## Use The Skills In This Order
 
-Primary outcome:
+### 1. `generic-app-vulnerability-scan`
 
-- a documented set of confirmed findings, non-findings, and evidence-backed observations
+Use this skill when the question is:
 
-## 2. `generic-findings-to-remediation-backlog`
+- what is exposed?
+- what looks risky?
+- what can be validated through browser-first testing?
 
-Use this skill after a scan or audit has produced raw findings and you need to turn them into
-work that can actually be executed.
+This skill is for:
 
-What it does:
+- surface mapping
+- trust-boundary discovery
+- hypothesis generation
+- evidence-backed validation
+- live documentation of findings and non-findings
 
-- normalizes noisy findings into a consistent format
-- groups duplicate issues by shared root cause
-- identifies the owning control plane for each fix
-- prioritizes work by exploitability, impact, and regression risk
-- produces a remediation-ready backlog with validation and rollback expectations
+Do not use it for direct remediation.
 
-Best time to use it:
+### 2. `generic-findings-to-remediation-backlog`
 
-- after an audit is complete
-- when findings are too noisy to hand directly to an engineer or agent
-- when you need a clear action plan before implementation
+Use this skill when the question is:
 
-Primary outcome:
+- what should be fixed first?
+- which findings share the same root cause?
+- how do we turn raw scan output into safe implementation work?
 
-- a prioritized remediation backlog that is ready for follow-on fixing work
+This skill is for:
 
-## 3. `generic-supabase-remediation`
+- normalizing findings
+- grouping by root cause
+- assigning the owning control plane
+- defining validation and rollback expectations
+- producing remediation-ready work items
 
-Use this skill when findings are validated and you are ready to make safe fixes in a
-Supabase-backed application.
+Do not use it as a substitute for scanning or fixing.
 
-What it does:
+### 3. `generic-supabase-remediation`
 
-- maps each finding to the correct owning surface or control plane
-- prefers Supabase MCP/plugin access for project-side fixes when available
-- applies the smallest effective code or config change
-- validates the original proof path after the fix
-- records residual risk, regressions checked, and rollback notes
+Use this skill when the question is:
 
-Best time to use it:
+- can these validated issues be fixed safely?
+- which layer owns this problem?
+- how do we change the smallest possible thing and prove it worked?
 
-- after findings have been confirmed
-- when you have enough access to change the repo and, if needed, the Supabase project
-- when the goal is remediation rather than discovery or triage
+This skill is for:
 
-Primary outcome:
+- minimal safe remediation
+- Supabase MCP/plugin-first project-side changes
+- repo-side compatibility changes
+- before/after validation
+- residual-risk and rollback notes
 
-- validated security fixes with clear before/after evidence
+Do not use it when findings are still vague or unconfirmed.
 
-## Recommended Flow
+## Standard App-Scanning Sequence
 
-1. Start with `generic-app-vulnerability-scan` to discover and validate issues.
-2. Use `generic-findings-to-remediation-backlog` to turn those issues into an actionable plan.
-3. Use `generic-supabase-remediation` to implement the smallest safe fixes and verify them.
+### Phase 0: Scope and safety
+
+Before deep testing, confirm:
+
+- target URL
+- environments in scope
+- auth states or roles available
+- whether state-changing actions are allowed
+- whether the goal is broad recon, suspected issue validation, or full remediation
+
+Pause when safety or scope is unclear.
+
+### Phase 1: Tool and context bootstrap
+
+When the app is browser-accessible, start with browser tooling.
+
+Bring in additional resources based on what the task needs:
+
+- **Browser tooling** for navigation, screenshots, network inspection, and visible state
+- **Repo access** for implementation context, recent changes, and code ownership
+- **Docs/context MCP servers** for current APIs and integration references
+- **GitHub tooling** for PRs, issue context, and remote repository state
+- **Supabase MCP/plugin** when auth, schema, RLS, storage, functions, or project settings may be involved
+
+Use plugins and MCPs to reduce guessing, not to replace reasoning.
+
+### Phase 2: Discovery with `generic-app-vulnerability-scan`
+
+Start from the app's real surfaces:
+
+- routes and pages
+- forms and state transitions
+- anonymous vs authenticated flows
+- object identifiers and visible data relationships
+- storage and sharing paths
+- callbacks, integrations, and background actions
+
+Then identify trust assumptions:
+
+- what is enforced only in the UI?
+- what data ownership rule is implied?
+- what state transition depends on client trust?
+- what backend behavior differs from what the UI suggests?
+
+Turn these into hypotheses, validate them carefully, and document every meaningful result.
+
+### Phase 3: Use parallel work only after first-wave mapping
+
+Parallel work is useful only after the baseline surface map and first-wave hypotheses exist.
+
+Good parallel splits:
+
+- identity and session flows
+- data access and object handling
+- storage and sharing behavior
+- third-party integrations, callbacks, and admin paths
+
+Use parallel work when tracks are independent. Do not parallelize overlapping edits or duplicate testing without a synthesis plan.
+
+## How To Use Plugins, MCP Servers, And CLI Tools Effectively
+
+### Skills
+
+Skills define the workflow and guardrails. Use them to control sequence and output quality.
+
+### MCP servers
+
+Use MCP servers when the agent needs live state or grounded external context.
+
+High-value MCP use cases:
+
+- current documentation lookup
+- repository or PR context
+- browser automation and visible-state testing
+- Supabase schema, policy, storage, log, and config inspection
+
+### Plugins
+
+Use plugins when a packaged integration gives faster or safer access than custom setup.
+
+Good plugin use cases:
+
+- GitHub integration for repo or PR context
+- Supabase integration for project-side operations
+- Vercel or deployment integrations for runtime or preview context
+- design/docs integrations where UI or product context matters
+
+### CLI tools
+
+Use CLI tools when the workflow needs direct execution, scripting, or parallel task launching.
+
+Useful categories:
+
+- `git` and `gh` for repository state and PR context
+- package-manager scripts for app startup, tests, lint, and builds
+- `supabase` CLI when local project workflows or migrations are relevant
+- `docker` and `docker compose` for reproducible local environments and service logs
+- `cursor-agent -p` for independent parallel subtasks when the tracks are clearly separated
+
+## Parallelism Policy
+
+Use the lightest form of parallelism that fits the task:
+
+- **Single session** for tightly coupled, sequential work
+- **Subagents** for focused helpers that return results to the main session
+- **Agent teams** when workers need direct coordination, shared tasks, or cross-layer collaboration
+- **`cursor-agent -p`** when launching separate, scriptable, read-mostly subtasks from the CLI is the best fit
+
+The primary agent remains responsible for:
+
+- deduplication
+- synthesis
+- scope control
+- final conclusions
+- deciding what actually counts as a confirmed finding
+
+## Findings To Backlog Method
+
+Once discovery is complete:
+
+1. normalize the findings
+2. separate evidence from interpretation
+3. group findings by shared root cause
+4. assign the primary owner or control plane
+5. prioritize by exploitability, impact, and regression risk
+6. define how each item will be validated and rolled back
+
+Use `generic-findings-to-remediation-backlog` for this stage.
+
+## Remediation Method
+
+When findings are validated:
+
+1. re-confirm the finding
+2. map the issue to the correct owner or control plane
+3. design the minimal remediation
+4. prefer Supabase MCP/plugin for Supabase-managed state
+5. make only the repo-side changes needed to support the fix
+6. retest the original proof path
+7. run a focused regression sweep
+
+Use `generic-supabase-remediation` for this stage.
+
+## Non-Negotiable Agent Behaviors
+
+- do not claim a vulnerability without evidence
+- do not claim a fix without re-validation
+- do not confuse UI enforcement with backend enforcement
+- do not use plugin or MCP access as an excuse to skip root-cause analysis
+- do not let parallel workers produce independent final reports without synthesis
+- do not let remediation drift into broad refactoring
 
 ## Quick Skill Chooser
 
 If the question is "What is wrong?", use `generic-app-vulnerability-scan`.
 
-If the question is "What should we fix first?", use
-`generic-findings-to-remediation-backlog`.
+If the question is "What should we fix first?", use `generic-findings-to-remediation-backlog`.
 
-If the question is "Can you fix these validated issues?", use
-`generic-supabase-remediation`.
+If the question is "Can you fix these validated issues?", use `generic-supabase-remediation`.

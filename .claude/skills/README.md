@@ -1,45 +1,102 @@
 # Skills
 
-Use this folder for reusable skills, prompt patterns, and playbooks that make LLM workflows more reliable.
+This folder contains maintainer-facing workflow skills for security-oriented AI work, especially around browser-accessible Lovable and Supabase applications.
 
-Examples of useful material:
+These are not general-purpose student reference docs. They are operational playbooks intended to help an agent or maintainer move through a security workflow in a consistent order.
 
-- prompt templates
-- agent skills
-- debugging checklists
-- app-planning workflows
-- code review and refactor playbooks
+## What Is In This Folder
 
-Collections in this folder:
+- `CLAUDE.md` for the short overview of the current skill set and the recommended sequence
+- `generic-app-vulnerability-scan/SKILL.md` for browser-first security discovery and evidence gathering
+- `generic-findings-to-remediation-backlog/SKILL.md` for turning raw findings into a prioritized remediation backlog
+- `generic-supabase-remediation/SKILL.md` for implementing and validating minimal safe fixes in Supabase-backed applications
 
-- `CLAUDE.md` for a quick overview of the three security workflow skills in this folder
-- `high-leverage-llm-skills.md` for general workshop habits and prompt patterns
-- `ds-brandao/` for defensive notes derived from the security-focused skills in `ds-brandao/ai-workshops`
+## Recommended Usage Flow
 
-Starter template for a new skill note:
+These skills are meant to be used in sequence:
 
-## Skill Name
+1. Start with `generic-app-vulnerability-scan` to discover and validate issues.
+2. Use `generic-findings-to-remediation-backlog` to normalize and prioritize the findings.
+3. Use `generic-supabase-remediation` to implement the smallest safe fixes and verify them.
 
-### Goal
+## Quick Skill Chooser
 
-What should this skill help the model do well?
+Use `generic-app-vulnerability-scan` when the question is:
 
-### Inputs
+- what is exposed in this app?
+- what looks risky?
+- what can we validate with browser-first testing?
 
-What context or files should be provided?
+Use `generic-findings-to-remediation-backlog` when the question is:
 
-### Best Time To Use It
+- what should we fix first?
+- how do we turn noisy findings into an actionable plan?
+- which issues share the same root cause?
 
-What kind of task triggers this skill?
+Use `generic-supabase-remediation` when the question is:
 
-### Example Prompt
+- can we safely fix these validated issues?
+- which control plane owns this finding?
+- how do we verify the fix without breaking the app?
 
-Provide a concrete prompt or instruction set.
+## Actual Focus Of These Skills
 
-### Expected Output
+### `generic-app-vulnerability-scan`
 
-What good output looks like.
+Best for:
 
-### Failure Modes
+- browser-first recon
+- trust-boundary mapping
+- hypothesis-driven validation
+- evidence-backed findings
 
-Common mistakes or hallucinations to watch for.
+Not for:
+
+- immediate remediation
+- generic checklist-only auditing
+
+### `generic-findings-to-remediation-backlog`
+
+Best for:
+
+- deduplicating findings
+- grouping by root cause
+- assigning the right owner or control plane
+- producing remediation-ready work items
+
+Not for:
+
+- re-running a full audit
+- making code or project changes directly
+
+### `generic-supabase-remediation`
+
+Best for:
+
+- safe follow-on remediation
+- Supabase MCP or plugin-first fixes
+- minimal code and config changes
+- end-to-end validation after fixes
+
+Not for:
+
+- broad discovery
+- vague findings that still need confirmation
+
+## Relationship To The Repo
+
+- `resources/` contains the student-facing documentation library.
+- `.claude/skills/` contains maintainer-facing skills and workflow playbooks that help maintain, audit, or improve the materials and related projects.
+
+## Adding New Skills
+
+Add a new skill only when it captures a repeatable workflow that is not already covered by the current set.
+
+A good new skill should:
+
+- have a clear trigger
+- produce a clear output
+- fit a distinct phase of work
+- avoid overlapping too heavily with an existing skill
+
+If a contribution is primarily explanatory, it probably belongs in `resources/` instead of this folder.
