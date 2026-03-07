@@ -810,7 +810,7 @@ function ProfilesVisual({
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
-          gap: 2,
+          gap: 3,
           flex: 1,
           minHeight: 0,
         }}
@@ -833,7 +833,7 @@ function ProfilesVisual({
                 ...buildMotionStyle(isActive, 120 + index * 80),
               }}
             >
-              <Stack spacing={2} sx={{ p: { xs: 2, md: 2.25 }, flex: 1 }}>
+              <Stack spacing={2.5} sx={{ p: { xs: 2.5, md: 3 }, flex: 1 }}>
                 <Stack
                   direction={{ xs: 'column', sm: 'row' }}
                   spacing={1.75}
@@ -844,8 +844,8 @@ function ProfilesVisual({
                     src={media.avatarSrc}
                     alt={media.avatarAlt}
                     sx={{
-                      width: { xs: 92, md: 108 },
-                      height: { xs: 92, md: 108 },
+                      width: { xs: 120, md: 148 },
+                      height: { xs: 120, md: 148 },
                       borderRadius: 3,
                       objectFit: 'cover',
                       flexShrink: 0,
@@ -921,7 +921,7 @@ function ProfilesVisual({
                     borderRadius: 2.5,
                     border: `1px solid ${cardAccent.border}`,
                     bgcolor: 'rgba(255,255,255,0.02)',
-                    p: 1.25,
+                    p: 1.75,
                     flex: 1,
                     minHeight: 0,
                   }}
@@ -945,7 +945,7 @@ function ProfilesVisual({
                     sx={{
                       display: 'block',
                       width: '100%',
-                      height: { xs: 180, md: 210 },
+                      height: { xs: 220, md: 280 },
                       objectFit: 'contain',
                       borderRadius: 2,
                       bgcolor: 'rgba(4, 7, 14, 0.88)',
@@ -1392,7 +1392,9 @@ export function AiWorkshopDeck() {
                       borderRadius: 4,
                       border: `1px solid ${accent.border}`,
                       background: 'rgba(4, 7, 14, 0.52)',
-                      p: { xs: 1.5, md: 2.25 },
+                      p: slide.layout === 'profiles'
+                        ? { xs: 2, md: 3 }
+                        : { xs: 1.5, md: 2.25 },
                       overflow: 'hidden',
                     }}
                   >
