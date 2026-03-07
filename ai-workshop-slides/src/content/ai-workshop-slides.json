@@ -1,0 +1,34 @@
+{
+  "deckTitle": "AI Workshop",
+  "deckSubtitle": "Presented by",
+  "slides": [
+    {
+      "id": "presenters",
+      "layout": "profiles",
+      "accent": "violet",
+      "eyebrow": "Hosts",
+      "title": "Workshop hosts",
+      "description": "",
+      "highlights": [],
+      "bullets": [],
+      "stats": [],
+      "panelTitle": "",
+      "panelBody": "",
+      "panelItems": [],
+      "people": [
+        {
+          "id": "aleksandar",
+          "name": "Aleksandar Petrovic",
+          "githubUrl": "https://github.com/alpe88",
+          "linkedinUrl": "https://www.linkedin.com/in/aleksandarpetrovic1/"
+        },
+        {
+          "id": "daniel",
+          "name": "Daniel Brandao",
+          "githubUrl": "https://github.com/ds-brandao",
+          "linkedinUrl": "https://www.linkedin.com/in/dsbrandao/"
+        }
+      ]
+    }
+  ]
+}
