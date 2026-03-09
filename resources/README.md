@@ -10,6 +10,7 @@ Each folder README is a short entry point for that topic:
 - [`Developer Workflows`](developer-workflows/README.md) for GitHub, local development, agents, Docker, and troubleshooting.
 - [`Supabase`](supabase/README.md) for backend setup, validation, security, and tooling.
 - [`MCP Servers`](mcp-servers/README.md) for MCP concepts, recommended connections, and safe usage.
+- [`Skills`](skills/README.md) for building, testing, and distributing skills that teach Claude repeatable workflows.
 - [`Readings`](readings/README.md) for papers, engineering writeups, and reusable workflow patterns.
 
 ## Suggested Paths
